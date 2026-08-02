@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>С Днём Рождения, Айчурок</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Montserrat:wght@300;400;500&family=Tangerine:wght@400;700&display=swap');
+
+  body {
+    min-height: 100vh;
+    background: #f7f3ee;
+    font-family: 'Montserrat', sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  .petal {
+    position: fixed;
+    top: -30px;
+    width: 10px;
+    height: 10px;
+    background: #c9a97e;
+    border-radius: 50% 0 50% 50%;
+    opacity: 0.5;
+    animation: drift linear infinite;
+    z-index: 1;
+  }
+  @keyframes drift {
+    0% { transform: translateY(0) rotate(0deg); }
+    100% { transform: translateY(110vh) rotate(360deg); }
+  }
+
+  .spark {
+    position: fixed;
+    width: 3px;
+    height: 3px;
+    background: #d9b878;
+    border-radius: 50%;
+    z-index: 1;
+    animation: twinkle ease-in-out infinite;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0; transform: scale(0.5); }
+    50% { opacity: 0.9; transform: scale(1.4); }
+  }
+
+  .burst-piece {
+    position: fixed;
+    width: 6px;
+    height: 6px;
+    z-index: 15;
+    pointer-events: none;
+    animation: burst 1.4s ease-out forwards;
+  }
+  @keyframes burst {
+    0% { opacity: 1; transform: translate(0,0) scale(1); }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.3); }
+  }
+
+  /* --- Intro screen --- */
+  .intro {
+    position: fixed;
+    inset: 0;
+    background: #f7f3ee;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+    transition: opacity 1s ease, visibility 1s ease;
+  }
+  .intro.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .intro-eyebrow {
+    font-size: 0.72em;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: #b8935f;
+    font-weight: 500;
+    margin-bottom: 22px;
+  }
+  .intro-name {
+    font-family: 'Tangerine', cursive;
+    font-size: 7em;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    margin-bottom: 28px;
+    text-align: center;
+    line-height: 1;
+    background: linear-gradient(100deg, #3a3226 30%, #d9b878 45%, #3a3226 60%);
+    background-size: 250% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shine 5s linear infinite;
+  }
+  .open-btn {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.8em;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    background: transparent;
+    color: #3a3226;
+    border: 1px solid #c9a97e;
+    padding: 16px 42px;
+    cursor: pointer;
+    transition: background 0.3s, color 0.3s;
+  }
+  .open-btn:hover {
+    background: #c9a97e;
+    color: #ffffff;
+  }
+  .intro-hint {
+    margin-top: 18px;
+    font-size: 0.68em;
+    letter-spacing: 0.1em;
+    color: #b0a48c;
+    text-transform: uppercase;
+  }
+
+  /* --- Card --- */
+  .frame {
+    max-width: 560px;
+    width: 100%;
+    background: #ffffff;
+    border: 1px solid #e3dacb;
+    padding: 70px 55px;
+    position: relative;
+    z-index: 5;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(120, 100, 70, 0.08);
+    opacity: 0;
+  }
+  .frame.reveal {
+    animation: fadeUp 1.2s ease forwards;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .frame::before, .frame::after {
+    content: '';
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    border: 1px solid #c9a97e;
+  }
+  .frame::before { top: 14px; left: 14px; border-right: none; border-bottom: none; }
+  .frame::after { bottom: 14px; right: 14px; border-left: none; border-top: none; }
+
+  .eyebrow {
+    font-size: 0.72em;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: #b8935f;
+    font-weight: 500;
+    margin-bottom: 18px;
+  }
+
+  .name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3.4em;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    margin-bottom: 6px;
+    background: linear-gradient(100deg, #3a3226 30%, #d9b878 45%, #3a3226 60%);
+    background-size: 250% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shine 5s linear infinite;
+  }
+  @keyframes shine {
+    to { background-position: -250% center; }
+  }
+
+  .subline {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1.3em;
+    color: #b8935f;
+    margin-bottom: 36px;
+  }
+
+  .divider {
+    width: 60px;
+    height: 1px;
+    background: #c9a97e;
+    margin: 0 auto 36px;
+  }
+
+  .message {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.35em;
+    line-height: 1.85;
+    color: #504534;
+    margin-bottom: 36px;
+  }
+  .reveal-line {
+    opacity: 0;
+    transform: translateY(12px);
+    animation: fadeUp 0.9s ease forwards;
+  }
+
+  .pages {
+    position: relative;
+    min-height: 260px;
+  }
+  .page {
+    display: none;
+  }
+  .page.active {
+    display: block;
+    animation: fadeUp 0.7s ease forwards;
+  }
+
+  .nav-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    margin-top: 30px;
+  }
+  .nav-arrow {
+    background: transparent;
+    border: 1px solid #c9a97e;
+    color: #3a3226;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.3s, color 0.3s;
+  }
+  .nav-arrow:hover {
+    background: #c9a97e;
+    color: #ffffff;
+  }
+  .nav-arrow:disabled {
+    opacity: 0.25;
+    cursor: default;
+  }
+  .nav-arrow:disabled:hover {
+    background: transparent;
+    color: #3a3226;
+  }
+  .dots {
+    display: flex;
+    gap: 10px;
+  }
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #e3dacb;
+    cursor: pointer;
+    transition: background 0.3s, transform 0.3s;
+  }
+  .dot.active {
+    background: #c9a97e;
+    transform: scale(1.3);
+  }
+
+  .candle-line {
+    margin: 34px 0 8px;
+    font-size: 1.6em;
+    letter-spacing: 10px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .hint {
+    font-size: 0.7em;
+    letter-spacing: 0.1em;
+    color: #b0a48c;
+    text-transform: uppercase;
+  }
+  .wish-note {
+    display: none;
+    margin-top: 18px;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1.15em;
+    color: #b8935f;
+  }
+  .wish-note.show {
+    display: block;
+    animation: fadeUp 0.8s ease forwards;
+  }
+
+  .sound-toggle {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 25;
+    font-size: 0.68em;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #b0a48c;
+    background: rgba(255,255,255,0.7);
+    border: 1px solid #e3dacb;
+    padding: 8px 14px;
+    cursor: pointer;
+    display: none;
+  }
+  .sound-toggle.show { display: block; }
+
+  @media (max-width: 600px) {
+    body { padding: 24px 14px; }
+
+    .intro-name { font-size: 4.5em; margin-bottom: 20px; }
+    .intro-eyebrow { font-size: 0.62em; letter-spacing: 0.25em; }
+    .open-btn { padding: 14px 32px; font-size: 0.75em; letter-spacing: 0.15em; }
+
+    .frame { padding: 46px 26px; }
+    .frame::before, .frame::after { width: 20px; height: 20px; }
+
+    .eyebrow { font-size: 0.62em; letter-spacing: 0.25em; margin-bottom: 14px; }
+    .name { font-size: 2.5em; }
+    .subline { font-size: 1.1em; margin-bottom: 28px; }
+    .divider { margin-bottom: 28px; }
+    .message { font-size: 1.15em; line-height: 1.7; margin-bottom: 26px; }
+
+    .sound-toggle { top: 12px; right: 12px; font-size: 0.6em; padding: 6px 10px; }
+  }
+
+  @media (max-width: 380px) {
+    .intro-name { font-size: 3.6em; }
+    .name { font-size: 2.1em; }
+    .message { font-size: 1.05em; }
+    .frame { padding: 38px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="intro" id="intro">
+  <div class="intro-name">Aichurok</div>
+  <div class="divider"></div>
+  <button class="open-btn" id="openBtn">Открыть</button>
+</div>
+
+<button class="sound-toggle" id="soundToggle">Звук: вкл</button>
+
+<div class="frame" id="frame">
+  <div class="eyebrow">Поздравление</div>
+  <div class="name">Айчурок</div>
+  <div class="subline">с днём рождения</div>
+  <div class="divider"></div>
+
+  <p class="message reveal-line" style="animation-delay: 0.3s;">
+    Дорогая Айчурок! В этот особенный день позвольте сказать несколько
+    искренних слов. Вы — человек, чьё присутствие делает мир вокруг
+    теплее, а жизнь близких людей — светлее и добрее.
+  </p>
+
+  <p class="message reveal-line" style="animation-delay: 0.9s;">
+    Пусть каждый прожитый год приумножает вашу мудрость, но не убавляет
+    той лёгкости и искренности, которыми вы так щедро делитесь с окружающими.
+    Пусть дом ваш всегда будет полон уюта, дела — успеха, а сердце — покоя.
+  </p>
+
+  <p class="message reveal-line" style="font-size: 1.2em; font-style: italic; margin-bottom: 8px; animation-delay: 1.5s;">
+    С глубоким уважением и самыми искренними пожеланиями —
+    с днём рождения!
+  </p>
+
+</div>
+
+<script>
+  function createPetal() {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.animationDuration = (Math.random() * 6 + 8) + 's';
+    p.style.opacity = Math.random() * 0.3 + 0.25;
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 15000);
+  }
+
+  function createSpark() {
+    const s = document.createElement('div');
+    s.className = 'spark';
+    s.style.left = Math.random() * 100 + 'vw';
+    s.style.top = Math.random() * 100 + 'vh';
+    s.style.animationDuration = (Math.random() * 2 + 2) + 's';
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 4200);
+  }
+
+  function goldBurst(x, y) {
+    const goldColors = ['#d9b878', '#c9a97e', '#e8cfa3', '#b8935f'];
+    for (let i = 0; i < 24; i++) {
+      const piece = document.createElement('div');
+      piece.className = 'burst-piece';
+      const angle = Math.random() * Math.PI * 2;
+      const dist = Math.random() * 120 + 40;
+      piece.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+      piece.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+      piece.style.left = x + 'px';
+      piece.style.top = y + 'px';
+      piece.style.background = goldColors[Math.floor(Math.random() * goldColors.length)];
+      piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '1px';
+      document.body.appendChild(piece);
+      setTimeout(() => piece.remove(), 1500);
+    }
+  }
+
+  /* --- Gentle melody, synthesized (no external audio files) --- */
+  let audioCtx = null;
+  let soundOn = true;
+  let melodyTimer = null;
+
+  const notes = {
+    C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23,
+    G4: 392.00, A4: 440.00, B4: 493.88, C5: 523.25
+  };
+
+  const melody = [
+    [notes.C4, 0.4], [notes.C4, 0.2], [notes.D4, 0.6], [notes.C4, 0.6],
+    [notes.F4, 0.6], [notes.E4, 1.0],
+    [notes.C4, 0.4], [notes.C4, 0.2], [notes.D4, 0.6], [notes.C4, 0.6],
+    [notes.G4, 0.6], [notes.F4, 1.0],
+    [notes.C4, 0.4], [notes.C4, 0.2], [notes.C5, 0.6], [notes.A4, 0.6],
+    [notes.F4, 0.6], [notes.E4, 0.6], [notes.D4, 1.0],
+    [notes.B4, 0.4], [notes.B4, 0.2], [notes.A4, 0.6], [notes.F4, 0.6],
+    [notes.G4, 0.6], [notes.F4, 1.2]
+  ];
+
+  function playTone(freq, duration, startTime) {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0, startTime);
+    gain.gain.linearRampToValueAtTime(0.12, startTime + 0.05);
+    gain.gain.linearRampToValueAtTime(0, startTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(startTime);
+    osc.stop(startTime + duration + 0.05);
+  }
+
+  function playMelody() {
+    if (!audioCtx || !soundOn) return;
+    let t = audioCtx.currentTime + 0.1;
+    melody.forEach(([freq, dur]) => {
+      playTone(freq, dur * 0.9, t);
+      t += dur;
+    });
+    const totalDuration = melody.reduce((sum, [, d]) => sum + d, 0) * 1000;
+    melodyTimer = setTimeout(playMelody, totalDuration + 900);
+  }
+
+  document.getElementById('openBtn').addEventListener('click', function (e) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    playMelody();
+
+    const rect = e.currentTarget.getBoundingClientRect();
+    goldBurst(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+    document.getElementById('intro').classList.add('hidden');
+    document.getElementById('soundToggle').classList.add('show');
+    document.getElementById('frame').classList.add('reveal');
+    setInterval(createPetal, 700);
+    setInterval(createSpark, 500);
+  });
+
+  document.getElementById('soundToggle').addEventListener('click', function () {
+    soundOn = !soundOn;
+    this.textContent = soundOn ? 'Звук: вкл' : 'Звук: выкл';
+    if (soundOn) {
+      playMelody();
+    } else if (melodyTimer) {
+      clearTimeout(melodyTimer);
+    }
+  });
+</script>
+
+</body>
+</html>
